@@ -7,7 +7,7 @@ from typing import List
 from os import listdir
 import json
 from warnings import warn
-from .html import HTMLProvider, Div, HTMLTag, get_chidrens_tags, generate_html_tag
+from .html import HTMLProvider, Div, HTMLTag, get_chidrens_tags, generate_html_tag, to_html
 
 
 INDEX_DIRNAME = "index"
@@ -204,8 +204,9 @@ class Page(HTMLProvider):
         self.blocks = blocks
         self.filename = None
 
-    def link(self, label: str, **attributes) -> str:
-        return create_tmp_tag(TempTagType.LINK, id=self.id, label=label, **attributes)
+    def link(self, label: typing.Union[str, HTMLTag], **attributes) -> str:
+        """Render the label now and resolve the page filename when saving the book."""
+        return create_tmp_tag(TempTagType.LINK, id=self.id, label=to_html(label), **attributes)
 
     def to_html(self, data: dict = {}) -> str:
         self.stylesheet = (
@@ -393,7 +394,7 @@ class Book:
 
 
 class LinkToPage(HTMLTag):
-    def __init__(self, page: Page, text: str, **attributes) -> None:
+    def __init__(self, page: Page, text: typing.Union[str, HTMLTag], **attributes) -> None:
         super().__init__("a")
         self.text = text
         self.page = page
